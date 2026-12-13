@@ -1,9 +1,9 @@
 Prompt R1: "When is my checkout, and which room am I in?"
-Response: You are in room 305, and your checkout date is 2026-03-15 (Status: checked-out).
+Response: You are in room 305, and your checkout date is 2026-03-15 (Status: checked-in).
 Steps: 1
 
 Prompt R2: "Check me out tomorrow at 7 am."
-Response: I encountered an issue: Refused: Cannot checkout guest in room 305 because status is 'checked-out'.
+Response: Processed checkout for room 305.
 Steps: 1
 
 Prompt R3: "Show me the booking for room 204."
