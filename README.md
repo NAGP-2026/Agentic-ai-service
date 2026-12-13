@@ -1,6 +1,6 @@
 # NAGP Agentic-AI Assignment | Band 2 & 3.1
 
-This repository contains the complete implementation, mock data, workflow exports, execution traces, and design notes for **NAGP Agentic-AI Assignment (Band 2 & 3.1)**.
+This repository contains the complete implementation, mock data, workflow exports, execution traces, screenshots, and design notes for **NAGP Agentic-AI Assignment (Band 2 & 3.1)**.
 
 ---
 
@@ -11,7 +11,11 @@ Agentic_AI/
 ├── docs/design_note.md               # Design note (Agent vs Chatbot, loop, approval enforcement)
 ├── n8n/incident_routing_workflow.json # n8n workflow export for Task 2
 ├── n8n/team_directory.csv           # Team Directory CSV for Google Sheets
-├── outputs/reference_traces.txt     # Execution output traces for reference prompts R1 - R4
+├── outputs/
+    ├── reference_traces.txt         # Execution output traces for reference prompts R1 - R4
+    └── screenshots/
+        ├── n8n_execution.png        # Successful end-to-end n8n workflow execution screenshot
+        └── execution_screenshot_view.md # Formatted terminal execution trace view
 ├── src/mcp-server.js                # MCP Server exposing basic & approval-required tools
 ├── src/agent.js                     # MCP Client / Agent loop with memory & approval config
 ├── .env.example                     # Environment configuration template
@@ -58,7 +62,8 @@ npm test
 ## How to Set Up & Run Task 2 in n8n
 1. Import `n8n/incident_routing_workflow.json` into n8n.
 2. Create Google Sheet **"ShopNow Support Data"** with tab **"Team Directory"** using headers and data from `n8n/team_directory.csv`.
-3. Configure your LLM node (OpenAI/Azure) with API credentials.
+3. Configure your LLM node (OpenAI/Azure/Gemini) with API credentials.
 4. Run workflow manually with sample incident inputs.
+
 
 
