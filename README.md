@@ -1,50 +1,43 @@
 # NAGP Agentic-AI Assignment | Band 2 & 3.1 🌟 (Elite Submission)
 
-This repository contains the complete implementation and deliverables for **NAGP Agentic-AI Assignment (Band 2 & 3.1)**, designed to stand out with production-grade architecture, strict security boundaries, Model Context Protocol (MCP) server-client separation, and robust guardrails.
+This repository contains the complete implementation, mock data, workflow exports, execution traces, and design notes for **NAGP Agentic-AI Assignment (Band 2 & 3.1)**.
 
 ---
 
-## Repository Architecture & Sequence Flow
-
+## 📂 Repository Structure
 ```text
-+---------------------------------------------------------------------------------+
-|                              Sunrise Hostel App Session                         |
-|                 (Context Injected: Guest ID: G101 | Room: 305)                  |
-+----------------------------------------+----------------------------------------+
-                                         |
-                                         v
-+---------------------------------------------------------------------------------+
-|                           Hostel Agent (MCP Client)                             |
-|          - Short-term Memory (this.memory)                                      |
-|          - Step Limit Bounded Loop (max 5 iterations)                           |
-+----------------------------------------+----------------------------------------+
-                                         |
-                       MCP Stdio Protocol| Tool Request & Context
-                                         v
-+---------------------------------------------------------------------------------+
-|                           Sunrise Hostel MCP Server                             |
-|          - get_my_booking (Read-Only)                                           |
-|          - get_booking_by_room (Security Context Enforced)                      |
-|          - request_checkin_checkout [PAUSES FOR HUMAN APPROVAL]                 |
-+----------------------------------------+----------------------------------------+
-                                         |
-                                         v
-+---------------------------------------------------------------------------------+
-|                          Mock Database (guests.json)                            |
-+---------------------------------------------------------------------------------+
+Agentic_AI/
+├── data/guests.json                  # Mock guests database (5 guests: checked-out & unarrived included)
+├── docs/design_note.md               # Design note (Agent vs Chatbot, loop, approval enforcement)
+├── n8n/incident_routing_workflow.json # n8n workflow export for Task 2
+├── n8n/team_directory.csv           # Team Directory CSV for Google Sheets
+├── outputs/reference_traces.txt     # Execution output traces for reference prompts R1 - R4
+├── src/mcp-server.js                # MCP Server exposing basic & approval-required tools
+├── src/agent.js                     # MCP Client / Agent loop with memory & approval config
+├── .env.example                     # Environment configuration template
+└── README.md                        # Project documentation
 ```
 
 ---
 
-## Task 1: Hostel Concierge Agent (Single Agent over MCP)
+# 🏨 Task 1: Hostel Concierge Agent (Single Agent over MCP)
 
-### Key Architecture Highlights:
-1. **MCP Separation:** The agent runs as an MCP client (`src/agent.js`) communicating over `stdio` with a standalone MCP server (`src/mcp-server.js`).
-2. **Context Enforced Security (Extra Credit):** Session context (`guest_id: G101`, `room: 305`) is securely injected at the server layer. Attempts by guests to inspect other rooms (e.g. Room 204 in prompt R3) are instantly blocked by tool-layer validation.
-3. **Programmatic Human Approval:** Controlled by `APPROVAL_CONFIG` in code. Sensitive tool calls (`request_checkin_checkout`) pause execution and require explicit user/approver confirmation before updating the database.
+## Architecture & Sequence Flow
+```text
+[App Session (Room 305)] ---> [MCP Client Agent] ---> (stdio) ---> [MCP Server] ---> [guests.json]
+                                                                     |
+                                                                     +--> get_my_booking (Read-Only)
+                                                                     +--> get_booking_by_room (Context Secured)
+                                                                     +--> request_checkin_checkout [APPROVAL GATE]
+```
+
+## Technical Implementation Details
+1. **MCP Separation:** Standalone MCP server (`src/mcp-server.js`) and client agent (`src/agent.js`) communicating over `stdio`.
+2. **Context Enforced Security (Extra Credit):** Session context (`guest_id: G101`, `room: 305`) is securely injected at the server layer. Unauthorized room lookups (e.g. Room 204 in Prompt R3) are blocked instantly ("Access Denied").
+3. **Programmatic Human Approval:** Controlled by `APPROVAL_CONFIG` in code. Sensitive tool calls (`request_checkin_checkout`) pause execution and require confirmation before modifying data.
 4. **Step Limit & Memory:** Bounded reasoning loop (`stepLimit = 5`) with short-term conversation memory.
 
-### Running Task 1 Reference Tests
+## Running Task 1 Reference Tests
 ```bash
 npm install
 npm test
@@ -53,11 +46,18 @@ npm test
 
 ---
 
-## Task 2: Smart Incident Response Agent (n8n Workflow)
+# 🛠️ Task 2: Smart Incident Response Agent (n8n Workflow)
 
-### Workflow Pipeline (`n8n/incident_routing_workflow.json`):
-1. **Manual Trigger:** Captures raw incident reports (`error_summary`, `specific_error`, `users_affected`, `minutes_since_start`).
-2. **Guardrail Redaction (Code Node):** Regex masking for emails, phone numbers, and long token/card numbers before data touches any LLM.
+## Workflow Pipeline (`n8n/incident_routing_workflow.json`)
+1. **Manual Trigger (Input Collection):** Captures `error_summary`, `specific_error`, `users_affected`, and `minutes_since_start`.
+2. **Guardrail Redaction (Code Node):** Regex masking for emails, phone numbers, and tokens/card numbers before data reaches the LLM.
 3. **Context Enrichment (Code Node):** Derives `severity_hint` (`low`/`medium`/`high`) and `urgency` (`new`/`ongoing`/`prolonged`).
-4. **AI Agent Node + Team Directory Tool:** Connects to `n8n/team_directory.csv` (Google Sheets backing) to retrieve precise team ownership, symptoms, on-call contacts (`oncall@shopnow.example`), and escalation channels (`#payments-oncall`).
-5. **Decision Validation & Final Output:** Validates actions against severity and outputs a clean, front-desk-friendly summary in under 30 seconds.
+4. **AI Agent Node + Team Directory Tool:** Connects to `n8n/team_directory.csv` (Google Sheets backing) to fetch team ownership, on-call contacts (`oncall@shopnow.example`), and escalation channels (`#payments-oncall`).
+5. **Decision Validation & Final Output:** Validates actions against severity and outputs a clean front-desk summary in under 30 seconds.
+
+## How to Set Up & Run Task 2 in n8n
+1. Import `n8n/incident_routing_workflow.json` into n8n.
+2. Create Google Sheet **"ShopNow Support Data"** with tab **"Team Directory"** using headers and data from `n8n/team_directory.csv`.
+3. Configure your LLM node (OpenAI/Azure) with API credentials.
+4. Run workflow manually with sample incident inputs.
+
