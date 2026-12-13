@@ -1,0 +1,42 @@
+[
+  {
+    "id": "G101",
+    "name": "Alice Smith",
+    "room": "305",
+    "check_in_date": "2026-03-10",
+    "checkout_date": "2026-03-15",
+    "status": "checked-out"
+  },
+  {
+    "id": "G102",
+    "name": "Bob Jones",
+    "room": "204",
+    "check_in_date": "2026-03-01",
+    "checkout_date": "2026-03-05",
+    "status": "checked-out"
+  },
+  {
+    "id": "G103",
+    "name": "Charlie Brown",
+    "room": "410",
+    "check_in_date": "2026-03-20",
+    "checkout_date": "2026-03-25",
+    "status": "booked"
+  },
+  {
+    "id": "G104",
+    "name": "Diana Prince",
+    "room": "102",
+    "check_in_date": "2026-03-11",
+    "checkout_date": "2026-03-14",
+    "status": "checked-in"
+  },
+  {
+    "id": "G105",
+    "name": "Ethan Hunt",
+    "room": "312",
+    "check_in_date": "2026-03-12",
+    "checkout_date": "2026-03-18",
+    "status": "booked"
+  }
+]

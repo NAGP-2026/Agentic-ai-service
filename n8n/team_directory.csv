@@ -1,0 +1,5 @@
+team,owns,typical_symptoms_reported,on_call_contact,escalation_channel
+Payments,Payment processing, checkout, refunds,"Checkout fails or shows an error at the payment step; card payments declined; customers charged twice; refund not received; order stuck at payment",oncall@shopnow.example,#payments-oncall
+Catalog and search,Product listings, search, recommendations,"Search returns nothing or the wrong results; products missing or showing the wrong price or image; recommendations look broken",oncall@shopnow.example,#catalog-search
+User Accounts,Login, registration, password reset, user profiles,"Login fails or gives error 500; password reset email not received; unable to update profile information",oncall@shopnow.example,#accounts-oncall
+Infrastructure,Server uptime, CDN, database, latency,"Site is down or loading very slowly; 502 Bad Gateway errors; database connection timeout",oncall@shopnow.example,#infra-oncall

@@ -1,0 +1,110 @@
+{
+  "name": "ShopNow Smart Incident Response Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "manual-trigger-1",
+      "name": "Manual Trigger (Incident Input)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Redact sensitive text: emails, phone numbers, long tokens/card numbers\nconst items = $input.all();\nreturn items.map(item => {\n  let summary = item.json.error_summary || '';\n  let specific = item.json.specific_error || '';\n  \n  // Regex patterns\n  const emailRegex = /[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+/g;\n  const phoneRegex = /\\b\\d{3}[-.\\s]?\\d{3}[-.\\s]?\\d{4}\\b|\\b\\+?\\d{10,15}\\b/g;\n  const tokenRegex = /\\b\\d{13,19}\\b|[a-zA-Z0-9]{32,}/g;\n\n  const redact = (str) => {\n    return str\n      .replace(emailRegex, '[REDACTED_EMAIL]')\n      .replace(phoneRegex, '[REDACTED_PHONE]')\n      .replace(tokenRegex, '[REDACTED_TOKEN]');\n  };\n\n  return {\n    json: {\n      ...item.json,\n      error_summary: redact(summary),\n      specific_error: redact(specific)\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0],
+      "id": "code-redact-2",
+      "name": "Redact Sensitive Text (Guardrail)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Context Enrichment: derive severity_hint and urgency\nconst items = $input.all();\nreturn items.map(item => {\n  const users = Number(item.json.users_affected || 0);\n  const minutes = Number(item.json.minutes_since_start || 0);\n  const summary = (item.json.error_summary || '').toLowerCase();\n\n  let severity_hint = 'low';\n  if (users > 100 || summary.includes('crash') || summary.includes('down') || summary.includes('charged twice')) {\n    severity_hint = 'high';\n  } else if (users > 10 || summary.includes('fail') || summary.includes('error')) {\n    severity_hint = 'medium';\n  }\n\n  let urgency = 'new';\n  if (minutes > 60) {\n    urgency = 'prolonged';\n  } else if (minutes > 15) {\n    urgency = 'ongoing';\n  }\n\n  return {\n    json: {\n      ...item.json,\n      severity_hint,\n      urgency\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0],
+      "id": "code-enrich-3",
+      "name": "Context Enrichment"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Incident Report:\nSummary: {{$json.error_summary}}\nSpecific Error: {{$json.specific_error}}\nUsers Affected: {{$json.users_affected}}\nMinutes Since Start: {{$json.minutes_since_start}}\nSeverity Hint: {{$json.severity_hint}}\nUrgency: {{$json.urgency}}\n\nWhich team should handle this incident, and what should the front desk do first? Use the Team Directory tool to look up team details.",
+        "options": {
+          "systemMessage": "You are the ShopNow Incident Routing AI Agent. Your job is to help front-desk customer support agents determine which engineering team owns a reported production incident and what immediate action the front desk should take first.\n\nUse the Team Directory tool to query team ownership, symptoms, on-call contacts, and escalation channels.\n\nProvide clear recommendations: Team to contact, immediate first action for front desk, on-call contact, and escalation channel."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [660, 0],
+      "id": "ai-agent-4",
+      "name": "Incident Routing AI Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decision Validation: check if recommended first action fits severity and urgency\nconst items = $input.all();\nreturn items.map(item => {\n  const agentOutput = item.json.output || item.json.text || '';\n  const severity = item.json.severity_hint;\n  \n  let validation_status = 'approved';\n  let validation_notes = 'Action and tone align with severity and urgency.';\n\n  if (severity === 'high' && agentOutput.toLowerCase().includes('wait')) {\n    validation_status = 'flagged';\n    validation_notes = 'High severity incident recommends waiting; immediate escalation required.';\n  }\n\n  return {\n    json: {\n      ...item.json,\n      validation_status,\n      validation_notes,\n      final_summary: agentOutput\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 0],
+      "id": "code-validate-5",
+      "name": "Decision Validation"
+    }
+  ],
+  "connections": {
+    "Manual Trigger (Incident Input)": {
+      "main": [
+        [
+          {
+            "node": "Redact Sensitive Text (Guardrail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact Sensitive Text (Guardrail)": {
+      "main": [
+        [
+          {
+            "node": "Context Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Context Enrichment": {
+      "main": [
+        [
+          {
+            "node": "Incident Routing AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incident Routing AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Decision Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1.0.0"
+}
