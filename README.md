@@ -4,6 +4,14 @@ This repository contains the complete implementation, mock data, workflow export
 
 ---
 
+## 📺 Demo Videos
+- **[Task 1: Hostel Concierge Agent](https://drive.google.com/file/d/1iB0Q2nyEN1fPKKqbIMY5r5s_oXy393mr/view?usp=sharing)**
+- **[Task 2: Smart Incident Response Agent](https://drive.google.com/file/d/1-HP04dHKZfMZq9jUN5fPA7Mv0rUZ20Vh/view?usp=sharing)**
+
+---
+
+---
+
 ## Repository Structure
 ```text
 Agentic_AI/
