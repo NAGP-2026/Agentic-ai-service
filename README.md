@@ -1,10 +1,10 @@
-# NAGP Agentic-AI Assignment | Band 2 & 3.1 🌟 (Elite Submission)
+# NAGP Agentic-AI Assignment | Band 2 & 3.1
 
 This repository contains the complete implementation, mock data, workflow exports, execution traces, and design notes for **NAGP Agentic-AI Assignment (Band 2 & 3.1)**.
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 ```text
 Agentic_AI/
 ├── data/guests.json                  # Mock guests database (5 guests: checked-out & unarrived included)
@@ -20,7 +20,7 @@ Agentic_AI/
 
 ---
 
-# 🏨 Task 1: Hostel Concierge Agent (Single Agent over MCP)
+# Task 1: Hostel Concierge Agent (Single Agent over MCP)
 
 ## Architecture & Sequence Flow
 ```text
@@ -46,7 +46,7 @@ npm test
 
 ---
 
-# 🛠️ Task 2: Smart Incident Response Agent (n8n Workflow)
+# Task 2: Smart Incident Response Agent (n8n Workflow)
 
 ## Workflow Pipeline (`n8n/incident_routing_workflow.json`)
 1. **Manual Trigger (Input Collection):** Captures `error_summary`, `specific_error`, `users_affected`, and `minutes_since_start`.
@@ -60,4 +60,5 @@ npm test
 2. Create Google Sheet **"ShopNow Support Data"** with tab **"Team Directory"** using headers and data from `n8n/team_directory.csv`.
 3. Configure your LLM node (OpenAI/Azure) with API credentials.
 4. Run workflow manually with sample incident inputs.
+
 
